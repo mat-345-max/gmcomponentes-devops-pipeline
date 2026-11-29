@@ -1,8 +1,12 @@
-# GM-COMPONENTS EV3 - Observabilidad sobre Agentes IA
+# GM-Components · Examen transversal de Ingeniería DevOps
 
-## Examen transversal · Demostración del pipeline
+GM-Components es una aplicación de venta de componentes con un asistente que consulta el catálogo para responder preguntas frecuentes y ofrecer recomendaciones. La aplicación cuenta con una interfaz web y dos servicios backend, `groq-proxy` y `agente`.
 
-Esta rama reúne el trabajo del semestre y la demostración del examen de Ingeniería DevOps. El pipeline ejecuta pruebas dentro de contenedores, verifica el despliegue de los servicios en Kubernetes y publica en GitHub Container Registry (GHCR) las imágenes que pasaron por ese despliegue.
+## Demostración del pipeline
+
+Durante el semestre configuramos un pipeline en GitHub Actions para probar, desplegar y monitorear los servicios de GM-Components. Para el examen, ejecutamos las pruebas automatizadas dentro de contenedores y publicamos en GitHub Container Registry (GHCR) las mismas imágenes que verificamos en Kubernetes. La etiqueta de cada imagen identifica el commit que la generó.
+
+La siguiente tabla reúne las ejecuciones que usamos para demostrar las pruebas en contenedores, la publicación de imágenes y el bloqueo del despliegue ante una falla de calidad.
 
 | Qué queremos demostrar | Dónde verlo | Resultado observado |
 |---|---|---|
@@ -21,7 +25,7 @@ En la línea 72 se identifica `examen-frontend`. La línea 98 muestra la etiquet
 
 ## Entrega EP3 · Ingeniería DevOps (DOY0101)
 
-**[Ver índice de evidencias de la rúbrica (IE1–IE6)](#269-índice-de-evidencias)**
+**[Ver evidencias de la Evaluación Parcial 3 (IE1–IE6)](#269-índice-de-evidencias)**
 
 El índice reúne el despliegue en Kubernetes, las métricas y logs, el dashboard de Grafana, los controles de seguridad y la prueba de bloqueo por cobertura. Cada indicador incluye su evidencia y la ejecución de GitHub Actions correspondiente.
 
