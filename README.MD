@@ -618,7 +618,9 @@ En el PR de prueba #44 se elevó temporalmente el umbral de sentencias al 20 %. 
 
 ### 26.4 Arquitectura en Kubernetes (IE2)
 
-El despliegue usa un clúster kind creado dentro del job `deploy-k8s` y dos namespaces: `gmcomponentes`, con la aplicación, y `monitoring`, con Prometheus, Grafana, Pushgateway, Loki y Alloy. Los manifiestos de la aplicación están en la carpeta `k8s/`.
+**Entorno orquestado en la nube.** GitHub Actions aprovisiona una máquina virtual Ubuntu para el job `deploy-k8s`. En esa máquina remota, kind crea un clúster Kubernetes con nodos que se ejecutan en Docker. Kubernetes despliega los servicios según los manifiestos de [`k8s/`](k8s/). Elegimos este entorno temporal para reproducir el despliegue desde el repositorio y comprobar en cada ejecución que la aplicación y su monitoreo funcionan juntos.
+
+**Verificación del IE2.** El pipeline despliega la aplicación en `gmcomponentes` y configura Prometheus, Grafana, Pushgateway, Loki y Alloy en `monitoring`. En el CI #99 los cuatro pods quedaron listos y los tres servicios respondieron HTTP 200. Prometheus recogió métricas de los tres targets y Loki devolvió logs de ambos backends con un `request_id` que identifica la solicitud. El informe vincula estos resultados con la ejecución y el commit evaluado, de modo que pueden consultarse después de eliminar el clúster. [Informe del CI #99](docs/evidencias/ie1-ie2-infraestructura-ci-99.md).
 
 | Servicio | Réplicas | Puerto | Probes de salud | Recursos solicitados | Límites |
 |---|---:|---:|---|---|---|
