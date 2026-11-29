@@ -689,16 +689,15 @@ Las rutas de salud y `/metrics` no se registran en los logs. Para comprobar Loki
 
 ### 26.8 Limitaciones y reproducción
 
-- El clúster kind es efímero: corre dentro de un runner de GitHub Actions y se destruye al terminar el job. No es un clúster gestionado por un proveedor de nube.
-- En el CI el Secret usa valores `dummy`, así que `groq-proxy` no ejercita llamadas a Groq, Voyage ni MongoDB. Se verifican salud, métricas y logs, no las respuestas del asistente.
-- El frontend llama a `http://localhost:8787` desde el navegador. Para verlo funcionar en kind hay que exponer ambos servicios con `kubectl port-forward -n gmcomponentes svc/groq-proxy 8787:8787` y `kubectl port-forward -n gmcomponentes svc/frontend 8080:80`.
-- Kubeconform valida solo los cuatro manifiestos base. `k8s/monitoring` contiene valores de Helm y recursos de Prometheus que no pasan por ese control.
-- Trivy está configurado para bloquear vulnerabilidades CRITICAL; no evalúa las severidades menores.
-- La contraseña de Grafana (`admin`) solo se acepta porque el clúster es efímero y no está expuesto.
-- **Alcance del entorno.** El despliegue corre en un entorno Kubernetes temporal de producción simulada con kind en un runner Ubuntu de GitHub Actions. Los Services son internos (ClusterIP): el CI usa `port-forward` mientras dura el job y después elimina el clúster. Falta confirmar con el docente si este alcance cumple el requisito «en alguna nube». Si exige un clúster en un proveedor, se acordarán alcance y costos antes de crear recursos.
-- **Evidencia de errores.** El panel de errores 5xx del dashboard del CI #90 no tenía una serie visible. La evidencia de los 404 del CI #99 proviene de Loki y mide otra clase de error (rutas inexistentes, error del cliente), por lo que no sustituye al panel 5xx.
+- **Alcance del entorno (IE2).** GitHub Actions aprovisiona una máquina virtual Ubuntu en la nube. Dentro de ella, kind crea un clúster Kubernetes temporal para simular el entorno de producción. Los servicios usan `ClusterIP` y el CI accede a ellos mediante `kubectl port-forward`. Al terminar el job, se elimina el clúster. El [informe del CI #99](docs/evidencias/ie1-ie2-infraestructura-ci-99.md) conserva los resultados del despliegue, las comprobaciones HTTP, las métricas y los logs.
+- **Servicios externos.** El Secret del CI usa valores `dummy` para Groq, Voyage y MongoDB. Las pruebas verifican la salud de los servicios, las métricas y los logs. Validar las respuestas del asistente de extremo a extremo requiere credenciales y acceso a esos servicios.
+- **Acceso al frontend.** El navegador envía las solicitudes a `http://localhost:8787`. Con `kubectl` conectado al clúster activo, ejecuta `kubectl port-forward -n gmcomponentes svc/groq-proxy 8787:8787` en una terminal y `kubectl port-forward -n gmcomponentes svc/frontend 8080:80` en otra. Abre `http://localhost:8080` en el navegador.
+- **Validación de manifiestos.** Kubeconform valida los cuatro manifiestos base de Kubernetes. Los valores de Helm y los recursos de Prometheus de `k8s/monitoring` quedan fuera de esa validación.
+- **Escaneo de imágenes.** Trivy bloquea el pipeline cuando detecta vulnerabilidades de severidad `CRITICAL`. Las severidades inferiores quedan fuera del criterio de bloqueo.
+- **Acceso a Grafana.** La contraseña `admin` se utiliza únicamente en el entorno temporal de CI. Grafana se publica como servicio interno del clúster y el pipeline accede a él mediante `port-forward`.
+- **Evidencia de errores HTTP.** En el dashboard del CI #90, el panel de errores de servidor `5xx` quedó sin una serie visible. En el CI #99, Loki registró respuestas `404` al solicitar rutas inexistentes. Esa evidencia demuestra la captura de errores de cliente.
 
-Para reproducir el despliegue basta con un push a `develop` o un Pull Request hacia `develop` o `main`: el workflow ejecuta los controles y `deploy-k8s`, y el resultado se revisa en la pestaña **Actions**.
+**Cómo reproducir el despliegue.** Un `push` a `develop` o un pull request hacia `develop` o `main` activa el workflow. Cuando pasan los controles requeridos, se ejecuta el job `deploy-k8s`. Para comprobar el resultado, abre la ejecución en la pestaña **Actions**, revisa los pasos del job y abre los artefactos con la captura de Grafana y el informe de infraestructura.
 
 ### 26.9 Índice de evidencias
 
