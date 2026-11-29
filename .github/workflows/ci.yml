@@ -2,21 +2,25 @@ name: CI
 
 on:
   push:
-    branches: [develop]
+    branches: [develop, examen/final-transversal]
   pull_request:
-    branches: [develop, main]
+    branches: [develop, main, examen/final-transversal]
 
 jobs:
   backend-node:
     runs-on: ubuntu-latest
+    container:
+      image: node:22-bookworm
     defaults:
       run:
         working-directory: groq-proxy
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
+      - name: Mostrar el contenedor de las pruebas
+        run: |
+          grep PRETTY_NAME /etc/os-release
+          node --version
+          if [ -f /.dockerenv ]; then echo "Pruebas ejecutándose dentro de un contenedor"; else echo "No se detectó /.dockerenv"; fi
       - run: npm install
       - name: Tests de groq-proxy con cobertura
         run: npm test -- --coverage
@@ -29,14 +33,18 @@ jobs:
 
   agente-python:
     runs-on: ubuntu-latest
+    container:
+      image: python:3.11-bookworm
     defaults:
       run:
         working-directory: agente
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
+      - name: Mostrar el contenedor de las pruebas
+        run: |
+          grep PRETTY_NAME /etc/os-release
+          python --version
+          if [ -f /.dockerenv ]; then echo "Pruebas ejecutándose dentro de un contenedor"; else echo "No se detectó /.dockerenv"; fi
       - run: pip install -r requirements.txt
       - run: python -c "import ev3_bridge" || echo "revisar import"
       - run: pip install -r requirements-dev.txt
@@ -80,11 +88,15 @@ jobs:
 
   observability-tests:
     runs-on: ubuntu-latest
+    container:
+      image: python:3.11-bookworm
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
+      - name: Mostrar el contenedor de las pruebas
+        run: |
+          grep PRETTY_NAME /etc/os-release
+          python --version
+          if [ -f /.dockerenv ]; then echo "Pruebas ejecutándose dentro de un contenedor"; else echo "No se detectó /.dockerenv"; fi
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest ev3_observability/tests -v --cov=ev3_observability
 
