@@ -176,6 +176,9 @@ jobs:
 
   deploy-k8s:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
     needs:
       [
         backend-node,
@@ -479,6 +482,23 @@ jobs:
           name: evidencia-infraestructura
           path: artifacts/evidencia-infraestructura.md
           if-no-files-found: ignore
+      - name: Publicar en GHCR las imágenes verificadas en kind
+        if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/examen/final-transversal' }}
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          printf '%s' "$GHCR_TOKEN" |
+            docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          for image in groq-proxy agente frontend; do
+            destination="ghcr.io/${owner}/examen-${image}:sha-${GITHUB_SHA}"
+            docker tag "${image}:ci" "$destination"
+            docker push "$destination"
+          done
 
       - name: Diagnóstico si algo falla
         if: failure()
