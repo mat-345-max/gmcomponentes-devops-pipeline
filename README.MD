@@ -1,8 +1,31 @@
-# GM-COMPONENTS EV3 - Observabilidad sobre Agentes IA
+# GM-Components · Examen transversal de Ingeniería DevOps
+
+GM-Components es una aplicación de venta de componentes con un asistente que consulta el catálogo para responder preguntas frecuentes y ofrecer recomendaciones. La aplicación cuenta con una interfaz web y dos servicios backend, `groq-proxy` y `agente`.
+
+## Demostración del pipeline
+
+Durante el semestre configuramos un pipeline en GitHub Actions para probar, desplegar y monitorear los servicios de GM-Components. Para el examen, ejecutamos las pruebas automatizadas dentro de contenedores y publicamos en GitHub Container Registry (GHCR) las mismas imágenes que verificamos en Kubernetes. La etiqueta de cada imagen identifica el commit que la generó.
+
+La siguiente tabla reúne las ejecuciones que usamos para demostrar las pruebas en contenedores, la publicación de imágenes y el bloqueo del despliegue ante una falla de calidad.
+
+| Qué queremos demostrar | Dónde verlo | Resultado observado |
+|---|---|---|
+| Pruebas dentro de contenedores | [CI #123 · Pruebas del PR #55](https://github.com/mat-345-max/gmcomponentes-devops-pipeline/actions/runs/46217850165) | `backend-node` ejecutó Jest en `node:22-bookworm`. `agente-python` y `observability-tests` ejecutaron PyTest en `python:3.11-bookworm`. Los tres jobs pasaron. Grafana mostró 36,8 % de cobertura para `agente` y 9,92 % para `groq-proxy`. |
+| Despliegue y publicación de imágenes | [CI #124 · Abrir el job `deploy-k8s`](https://github.com/mat-345-max/gmcomponentes-devops-pipeline/actions/runs/46220515786) | El job cargó las imágenes en kind, verificó el despliegue y publicó `examen-groq-proxy`, `examen-agente` y `examen-frontend` en GHCR. Las tres llevan la etiqueta `sha-f793a21892e7508730257871b23e9845b4f8895a`. |
+| Bloqueo ante una falla de calidad | [CI #93 · Prueba controlada realizada en la EV3](https://github.com/mat-345-max/gmcomponentes-devops-pipeline/actions/runs/45223188123) | Las diez pruebas de `groq-proxy` pasaron, pero la cobertura de 9,92 % quedó bajo el umbral temporal del 20 %. Falló `backend-node` y el pipeline omitió `deploy-k8s`. |
+
+**Cómo verificamos la publicación de las imágenes.** En el CI #124 comprobamos que el job `deploy-k8s` publicó en GHCR las mismas tres imágenes que habíamos desplegado en kind. Las tres llevaban la etiqueta del commit `f793a21`, y el registro devolvió un `digest` para cada imagen.
+
+![CI 124: publicación de examen-frontend en GHCR con la etiqueta del commit y el digest](docs/evidencias/examen-ci-124-ghcr.png)
+
+En la línea 72 se identifica `examen-frontend`. La línea 98 muestra la etiqueta del commit y el `digest` que devolvió GHCR. [Ver el registro completo del CI #124](https://github.com/mat-345-max/gmcomponentes-devops-pipeline/actions/runs/46220515786).
+
+[Ver la configuración del pipeline](.github/workflows/ci.yml) · [Ver los manifiestos de Kubernetes](k8s/)
+
 
 ## Entrega EP3 · Ingeniería DevOps (DOY0101)
 
-**[Ver índice de evidencias de la rúbrica (IE1–IE6)](#269-índice-de-evidencias)**
+**[Ver evidencias de la Evaluación Parcial 3 (IE1–IE6)](#269-índice-de-evidencias)**
 
 El índice reúne el despliegue en Kubernetes, las métricas y logs, el dashboard de Grafana, los controles de seguridad y la prueba de bloqueo por cobertura. Cada indicador incluye su evidencia y la ejecución de GitHub Actions correspondiente.
 
@@ -693,7 +716,7 @@ Las rutas de salud y `/metrics` no se registran en los logs. Para comprobar Loki
 - Kubeconform valida solo los cuatro manifiestos base. `k8s/monitoring` contiene valores de Helm y recursos de Prometheus que no pasan por ese control.
 - Trivy está configurado para bloquear vulnerabilidades CRITICAL; no evalúa las severidades menores.
 - La contraseña de Grafana (`admin`) solo se acepta porque el clúster es efímero y no está expuesto.
-- **Alcance del entorno.** El despliegue corre en un entorno Kubernetes temporal de producción simulada con kind en un runner Ubuntu de GitHub Actions. Los Services son internos (ClusterIP): el CI usa `port-forward` mientras dura el job y después elimina el clúster. Falta confirmar con el docente si este alcance cumple el requisito «en alguna nube». Si exige un clúster en un proveedor, se acordarán alcance y costos antes de crear recursos.
+- **Alcance del entorno.** El despliegue corre en un entorno Kubernetes temporal de producción simulada con kind en un runner Ubuntu de GitHub Actions. Los Services son internos (ClusterIP): el CI usa `port-forward` mientras dura el job y después elimina el clúster. 
 - **Evidencia de errores.** El panel de errores 5xx del dashboard del CI #90 no tenía una serie visible. La evidencia de los 404 del CI #99 proviene de Loki y mide otra clase de error (rutas inexistentes, error del cliente), por lo que no sustituye al panel 5xx.
 
 Para reproducir el despliegue basta con un push a `develop` o un Pull Request hacia `develop` o `main`: el workflow ejecuta los controles y `deploy-k8s`, y el resultado se revisa en la pestaña **Actions**.
