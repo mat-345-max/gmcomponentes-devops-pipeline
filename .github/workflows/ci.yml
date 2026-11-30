@@ -22,7 +22,7 @@ jobs:
         run: npm test -- --coverage
       - name: Exportar cobertura de groq-proxy a JSON
         run: node -e "const t=require('./coverage/coverage-summary.json').total; require('fs').writeFileSync('cobertura-groq-proxy.json', JSON.stringify({service:'groq-proxy',coverage_percent:t.statements.pct}))"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: cobertura-groq-proxy
           path: groq-proxy/cobertura-groq-proxy.json
@@ -46,7 +46,7 @@ jobs:
         run: |
           python -m coverage json -o coverage.json
           python -c "import json; p=json.load(open('coverage.json'))['totals']['percent_covered']; json.dump({'service':'agente','coverage_percent':round(p,2)}, open('cobertura-agente.json','w'))"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: cobertura-agente
           path: agente/cobertura-agente.json
@@ -168,7 +168,7 @@ jobs:
 
       - name: Subir reporte de Trivy
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: trivy-${{ matrix.imagen }}
           path: trivy-reports/
@@ -463,7 +463,7 @@ jobs:
       
 
       - name: Subir captura de Grafana
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: grafana-dashboard
           path: artifacts/grafana-dashboard.png
@@ -474,7 +474,7 @@ jobs:
 
       - name: Subir evidencias de infraestructura
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: evidencia-infraestructura
           path: artifacts/evidencia-infraestructura.md
